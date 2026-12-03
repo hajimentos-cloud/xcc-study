@@ -287,6 +287,8 @@
   .fav-card .fav-name { font-weight: bold; margin: 0 0 4px; overflow-wrap: anywhere; }
   .fav-card .fav-wx { margin: 0; }
   .fav-card .fav-temp { margin: 2px 0 8px; font-size: 0.9rem; }
+  .fav-open { display: block; width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0 0 8px; cursor: pointer; }
+  .fav-open:focus-visible { outline: 2px solid #1971c2; outline-offset: 2px; border-radius: 6px; }
   .fav-del { font-size: 0.8rem; padding: 4px 10px; border-radius: 8px; cursor: pointer; border: 1px solid #c92a2a; background: #fff; color: #c92a2a; }
   .fav-filter { display: block; width: 100%; font-size: 1rem; padding: 10px; margin: 0 0 6px; border: 1px solid #b8c6d4; border-radius: 8px; background: #fff; color: #1f2d3d; }
   .fav-empty { grid-column: 1 / -1; margin: 0; color: #5a6b7c; font-size: 0.9rem; }
@@ -603,6 +605,7 @@
   // 一覧の「★」とボタンの表示を、いまの状態に合わせる
   function refreshDefaultUi() {
     Array.prototype.forEach.call(regionEl.options, function (opt) {
+      if (opt.value.indexOf("fav:") === 0) return; // お気に入りの項目は、名前をそのまま出す
       if (opt.value === "custom") {
         opt.textContent = (isDefaultCustom(customLoc) ? "★ " : "") + "📍 " + customLoc.name;
       } else {
@@ -635,7 +638,8 @@
     if (!opt) {
       opt = document.createElement("option");
       opt.value = "custom";
-      regionEl.insertBefore(opt, regionEl.firstChild);
+      const g = regionEl.querySelector("optgroup.fav-group"); // お気に入りがあれば、その下に置く
+      regionEl.insertBefore(opt, g ? g.nextSibling : regionEl.firstChild);
     }
     regionEl.value = "custom";
     refreshDefaultUi();
@@ -2160,7 +2164,7 @@
   }
   function saveFavs() {
     try {
-      localStorage.setItem(FAV_KEY, JSON.stringify(favs.map(function (f) { return { id: f.id, name: f.name, lat: f.lat, lon: f.lon }; })));
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs.map(function (f) { return { id: f.id, name: f.name, lat: f.lat, lon: f.lon, pref: f.pref, city: f.city }; })));
       return true;
     } catch (e) { return false; }
   }
@@ -2187,15 +2191,17 @@
         : '<p class="fav-wx">' + weatherText(f.code) + '</p>'
           + '<p class="fav-temp">最高 ' + Math.round(f.max) + '℃ / 最低 ' + Math.round(f.min) + '℃</p>';
       return '<div class="fav-card">'
+        + '<button type="button" class="fav-open" data-id="' + esc(f.id) + '" aria-label="' + esc(f.name) + ' の天気を表示する">'
         + '<p class="fav-name">' + esc(f.name) + '</p>'
         + wx
-        + '<button type="button" class="fav-del" data-id="' + f.id + '" aria-label="' + esc(f.name) + ' を削除">削除</button>'
+        + '</button>'
+        + '<button type="button" class="fav-del" data-id="' + esc(f.id) + '" aria-label="' + esc(f.name) + ' を削除">削除</button>'
         + '</div>';
     }).join("");
   }
   favFilterEl.addEventListener("input", renderFavs);
   async function withWeather(row) {
-    const f = { id: row.id, name: row.name, lat: row.lat, lon: row.lon };
+    const f = { id: row.id, name: row.name, lat: row.lat, lon: row.lon, pref: row.pref, city: row.city };
     try {
       const d = await getDaily({ lat: f.lat, lon: f.lon }, todayStr);
       if (d) { f.code = d.code; f.max = d.max; f.min = d.min; }
@@ -2206,6 +2212,7 @@
     const list = await Promise.all(loadSaved().map(withWeather));
     favs.length = 0;
     list.forEach(function (f) { favs.push(f); });
+    syncFavOptions();
     renderFavs();
   }
   favAddBtn.addEventListener("click", async function () {
@@ -2216,13 +2223,59 @@
       return;
     }
     favAddBtn.disabled = true;
-    const f = await withWeather({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), name: region.name, lat: region.lat, lon: region.lon });
+    const f = await withWeather({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), name: region.name, lat: region.lat, lon: region.lon, pref: region.pref, city: region.city });
     favs.push(f);
     if (!saveFavs()) { favs.pop(); favMsgEl.textContent = "保存できませんでした。もう一度お試しください。"; }
-    else { favMsgEl.textContent = ""; renderFavs(); }
+    else { favMsgEl.textContent = ""; syncFavOptions(); renderFavs(); }
     favAddBtn.disabled = false;
   });
+  // 地域の一覧（プルダウン）の先頭に、お気に入りの地点をまとめて出す。選ぶと、その地点に切り替わる
+  function syncFavOptions() {
+    const old = regionEl.querySelector("optgroup.fav-group");
+    if (old) old.remove();
+    if (!favs.length) return;
+    const g = document.createElement("optgroup");
+    g.className = "fav-group";
+    g.label = "📌 お気に入り";
+    favs.forEach(function (f) {
+      const o = document.createElement("option");
+      o.value = "fav:" + f.id;
+      o.textContent = f.name;
+      g.appendChild(o);
+    });
+    regionEl.insertBefore(g, regionEl.firstChild);
+  }
+  // 先に登録した、下の change の処理より前に動かして、お気に入りの選択だけここで受ける
+  regionEl.addEventListener("change", function (e) {
+    if (regionEl.value.indexOf("fav:") !== 0) return;
+    e.stopImmediatePropagation();
+    const id = regionEl.value.slice(4);
+    const f = favs.find(function (x) { return String(x.id) === id; });
+    if (f) openFav(f);
+  });
+  // お気に入りのカードを押すと、その地点の天気に切り替える
+  function openFav(f) {
+    const idx = REGIONS.findIndex(function (r) { return r.lat === f.lat && r.lon === f.lon; });
+    if (idx >= 0) {
+      regionEl.value = String(idx);
+      refreshDefaultUi();
+    } else {
+      setCustom({ name: f.name, lat: f.lat, lon: f.lon, pref: f.pref, city: f.city });
+    }
+    saveLoc();
+    update();
+    updateWeek();
+    updateHourly();
+    setZipMsg(f.name + " の天気を表示しています", false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   favListEl.addEventListener("click", function (e) {
+    const open = e.target.closest(".fav-open");
+    if (open) {
+      const f = favs.find(function (x) { return String(x.id) === open.dataset.id; });
+      if (f) openFav(f);
+      return;
+    }
     const btn = e.target.closest(".fav-del");
     if (!btn) return;
     const i = favs.findIndex(function (f) { return String(f.id) === btn.dataset.id; });
@@ -2230,6 +2283,7 @@
     const removed = favs.splice(i, 1)[0];
     if (!saveFavs()) { favs.splice(i, 0, removed); favMsgEl.textContent = "削除できませんでした。もう一度お試しください。"; return; }
     favMsgEl.textContent = "";
+    syncFavOptions();
     renderFavs();
   });
 
