@@ -282,10 +282,6 @@
     border: 1px solid #1971c2; background: #fff; color: #1971c2;
   }
   .fav-btn:disabled { color: #9bb7d4; border-color: #9bb7d4; cursor: default; }
-  .rank-table { width: 100%; border-collapse: collapse; }
-  .rank-table th, .rank-table td { padding: 6px 8px; border-bottom: 1px solid #dbe4ee; text-align: left; overflow-wrap: anywhere; }
-  .rank-table th { font-size: 0.85rem; color: #5b6b7c; font-weight: normal; }
-  .rank-table .num { text-align: right; white-space: nowrap; }
   .fav-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .fav-card { border: 1px solid #dbe4ee; border-radius: 10px; padding: 10px 12px; background: #f8fbfe; color: #1f2d3d; }
   .fav-card .fav-name { font-weight: bold; margin: 0 0 4px; overflow-wrap: anywhere; }
@@ -385,35 +381,6 @@
     font-size: 0.75rem; line-height: 1.7; text-align: left;
   }
   .footer-note strong { display: block; margin-bottom: 2px; }
-  /* ログイン・新規登録 */
-  [hidden] { display: none !important; }
-  .auth-card { margin-top: 16px; background: rgba(255, 255, 255, 0.92); color: #1f2d3d; border-radius: 12px; padding: 20px 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
-  .auth-card h2 { font-size: 1.05rem; margin: 0 0 12px; }
-  .auth-card input[type="email"], .auth-card input[type="password"] {
-    display: block; width: 100%; font-size: 1rem; padding: 10px; margin-bottom: 14px;
-    border: 1px solid #b8c6d4; border-radius: 8px; background: #fff;
-  }
-  .auth-btns { display: flex; gap: 8px; }
-  .auth-btns button {
-    flex: 1; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 8px; cursor: pointer;
-    border: 1px solid #1971c2; background: #fff; color: #1971c2; font-weight: bold;
-  }
-  .auth-btns button.primary { background: #1971c2; color: #fff; }
-  .auth-btns button:disabled { opacity: 0.5; cursor: default; }
-  .userbar {
-    display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px;
-    font-size: 0.8rem; color: #1f2d3d; background: rgba(255, 255, 255, 0.88); border-radius: 12px;
-  }
-  .userbar .u-mail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .userbar button { flex: none; font: inherit; font-size: 0.8rem; padding: 5px 12px; border-radius: 999px; cursor: pointer; border: 1px solid #b8c6d4; background: #fff; color: #1f2d3d; }
-  /* 表示名 */
-  .auth-card input[type="text"] {
-    display: block; width: 100%; font-size: 1rem; padding: 10px; margin-bottom: 14px;
-    border: 1px solid #b8c6d4; border-radius: 8px; background: #fff;
-  }
-  .name-edit { margin: -4px 0 12px; padding: 10px 12px; background: rgba(255, 255, 255, 0.88); border-radius: 12px; color: #1f2d3d; font-size: 0.8rem; }
-  .name-edit input[type="text"] { display: block; width: 100%; font-size: 1rem; padding: 8px 10px; margin: 4px 0 8px; border: 1px solid #b8c6d4; border-radius: 8px; background: #fff; }
-  .name-edit .auth-btns button { padding: 8px 12px; font-size: 0.9rem; }
 </style>
 </head>
 <body data-weather="default">
@@ -422,33 +389,6 @@
 <div id="fx" aria-hidden="true"></div>
 <main>
   <h1>お天気チェック</h1>
-  <section class="auth-card" id="authView" hidden>
-    <h2>ログイン・新規登録</h2>
-    <form id="authForm" novalidate>
-      <label for="authEmail">メールアドレス</label>
-      <input id="authEmail" type="email" autocomplete="email" inputmode="email" required>
-      <label for="authPass">パスワード（6文字以上）</label>
-      <input id="authPass" type="password" autocomplete="current-password" minlength="6" required>
-      <label for="authName">表示名（ニックネーム。新規登録のときだけ。あとから変えられます）</label>
-      <input id="authName" type="text" autocomplete="nickname" maxlength="20">
-      <div class="auth-btns">
-        <button type="submit" id="loginBtn" class="primary">ログイン</button>
-        <button type="button" id="signupBtn">新規登録</button>
-      </div>
-    </form>
-    <p class="zip-msg" id="authMsg" aria-live="polite"></p>
-  </section>
-  <div id="appView" hidden>
-  <div class="userbar"><span class="u-mail" id="userMail"></span><button type="button" id="nameEditBtn">表示名</button><button type="button" id="logoutBtn">ログアウト</button></div>
-  <form class="name-edit" id="nameForm" novalidate hidden>
-    <label for="nameInput">表示名（ニックネーム。20文字まで。空にすると消えます）</label>
-    <input id="nameInput" type="text" autocomplete="nickname" maxlength="20">
-    <div class="auth-btns">
-      <button type="submit" id="nameSaveBtn" class="primary">保存</button>
-      <button type="button" id="nameCancelBtn">キャンセル</button>
-    </div>
-    <p class="zip-msg" id="nameMsg" aria-live="polite"></p>
-  </form>
   <p class="greeting" id="greeting"></p>
   <div class="settings-wrap">
     <button id="settingsToggle" class="settings-bar" type="button" aria-expanded="true" aria-controls="settingsPanel">
@@ -517,22 +457,14 @@
     </section>
     <section class="sec" data-id="favorites">
       <div class="card" id="favorites">
-        <h2 id="favTitle">📌 あなたのお気に入り</h2>
+        <h2>📌 お気に入りの地点</h2>
         <p class="zip-msg" id="favMsg"></p>
         <input id="favFilter" class="fav-filter" type="search" placeholder="地名で絞り込む" autocomplete="off" aria-label="お気に入りを地名で絞り込む">
         <p class="zip-msg" id="favCount" aria-live="polite"></p>
         <div class="fav-list" id="favList"></div>
-        <p class="note">今日の天気です。あなたの地点だけが Supabase に保存されていて、ページを開き直しても残ります。</p>
+        <p class="note">今日の天気です。地点はこのブラウザに保存されるので、ページを開き直しても残ります（別の端末とは共有されません）。</p>
       </div>
     </section>
-    <section class="sec" data-id="ranking">
-      <div class="card" id="ranking">
-        <h2>🏆 みんなのお気に入りランキング</h2>
-        <div id="rankBody"><p class="message">読み込み中…</p></div>
-        <p class="note">全員のお気に入りを地名ごとに数えた、上位5つです（件数は登録された数）。</p>
-      </div>
-    </section>
-  </div>
   </div>
 </main>
 <footer>
@@ -545,7 +477,6 @@
   </p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
   // 47都道府県の県庁所在地（緯度・経度）
   const REGIONS = [
@@ -2144,26 +2075,10 @@
   geoBtn.addEventListener("click", applyGeo);
   zipEl.addEventListener("keydown", function (e) { if (e.key === "Enter") applyZip(); });
 
-  // ---- みんなのお気に入りランキング（集計はサーバー側の api/ranking が行う）----
-  (function loadRanking() {
-    const body = document.getElementById("rankBody");
-    fetch("api/ranking")
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) {
-        if (!d || !Array.isArray(d.ranking)) throw new Error("bad response");
-        if (!d.ranking.length) { body.innerHTML = '<p class="message">まだお気に入りがありません。</p>'; return; }
-        body.innerHTML = '<table class="rank-table"><thead><tr><th>順位</th><th>地点名</th><th class="num">件数</th></tr></thead><tbody>'
-          + d.ranking.map(function (x, i) {
-            return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.name) + '</td><td class="num">' + esc(String(x.count)) + "</td></tr>";
-          }).join("") + "</tbody></table>";
-      })
-      .catch(function () { body.innerHTML = '<p class="error">ランキングを読み込めませんでした</p>'; });
-  })();
-
   // ---- セクションの並び替え（▲▼で動かす。並び順はブラウザに保存）----
   const ORDER_KEY = "weather-practice:order";
-  const DEFAULT_ORDER = ["result", "hourly", "insights", "outfit", "week", "favorites", "ranking"];
-  const SEC_NAMES = { result: "🌤 選んだ日の天気", hourly: "🕒 時間ごとの天気", insights: "📌 選んだ日の詳細", outfit: "👕 おすすめの服装", week: "📅 1週間の予報", favorites: "📌 お気に入りの地点", ranking: "🏆 みんなのお気に入りランキング" };
+  const DEFAULT_ORDER = ["result", "hourly", "insights", "outfit", "week", "favorites"];
+  const SEC_NAMES = { result: "🌤 選んだ日の天気", hourly: "🕒 時間ごとの天気", insights: "📌 選んだ日の詳細", outfit: "👕 おすすめの服装", week: "📅 1週間の予報", favorites: "📌 お気に入りの地点" };
   const sectionsEl = document.getElementById("sections");
   const editBtn = document.getElementById("editBtn");
   const resetOrderBtn = document.getElementById("resetOrderBtn");
@@ -2234,16 +2149,21 @@
   });
   applyOrder(loadOrder());
 
-  // ---- お気に入りの地点（Supabase の表 favorite_places に保存）----
-  // ここに書く鍵は「公開してよい鍵（publishable key）」。表の読み書きは、RLS のポリシーで許した範囲に限られる。
-  // 秘密の鍵は、絶対にここへ書かない。
-  const SUPABASE_URL = "https://snhhlcyejqsuetaboemb.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ey3evFiiG9hZxinX9Mq-GQ_TiEYMJhL";
-  const sb = (window.supabase && window.supabase.createClient)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-    : null;
-
+  // ---- お気に入りの地点（このブラウザの localStorage に保存）----
+  const FAV_KEY = "weather-practice:favorites";
   const favs = []; // { id, name, lat, lon, code, max, min }（code などは天気を取れたときだけ）
+  function loadSaved() {
+    try {
+      const a = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function (r) { return r && typeof r.name === "string" && isFinite(r.lat) && isFinite(r.lon); }) : [];
+    } catch (e) { return []; }
+  }
+  function saveFavs() {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs.map(function (f) { return { id: f.id, name: f.name, lat: f.lat, lon: f.lon }; })));
+      return true;
+    } catch (e) { return false; }
+  }
   const favAddBtn = document.getElementById("favAddBtn");
   const favListEl = document.getElementById("favList");
   const favMsgEl = document.getElementById("favMsg");
@@ -2275,7 +2195,7 @@
   }
   favFilterEl.addEventListener("input", renderFavs);
   async function withWeather(row) {
-    const f = { id: row.id, name: row.name, lat: row.latitude, lon: row.longitude };
+    const f = { id: row.id, name: row.name, lat: row.lat, lon: row.lon };
     try {
       const d = await getDaily({ lat: f.lat, lon: f.lon }, todayStr);
       if (d) { f.code = d.code; f.max = d.max; f.min = d.min; }
@@ -2283,10 +2203,7 @@
     return f;
   }
   async function loadFavs() {
-    if (!sb) { favMsgEl.textContent = "保存先（Supabase）に接続できませんでした。"; return; }
-    const res = await sb.from("favorite_places").select("id,name,latitude,longitude").order("created_at", { ascending: true });
-    if (res.error) { favMsgEl.textContent = "お気に入りを読み込めませんでした。"; return; }
-    const list = await Promise.all(res.data.map(withWeather));
+    const list = await Promise.all(loadSaved().map(withWeather));
     favs.length = 0;
     list.forEach(function (f) { favs.push(f); });
     renderFavs();
@@ -2294,34 +2211,24 @@
   favAddBtn.addEventListener("click", async function () {
     const region = currentRegion();
     if (!region) { favMsgEl.textContent = "地点を選んでください。"; return; }
-    if (!sb) { favMsgEl.textContent = "保存先（Supabase）に接続できませんでした。"; return; }
     if (favs.some(function (f) { return f.lat === region.lat && f.lon === region.lon; })) {
       favMsgEl.textContent = "「" + region.name + "」はもう追加してあります。";
       return;
     }
     favAddBtn.disabled = true;
-    favMsgEl.textContent = "保存中…";
-    try {
-      const res = await sb.from("favorite_places")
-        .insert({ name: region.name, latitude: region.lat, longitude: region.lon })
-        .select("id,name,latitude,longitude").single();
-      if (res.error) throw res.error;
-      favs.push(await withWeather(res.data));
-      favMsgEl.textContent = "";
-      renderFavs();
-    } catch (e) {
-      favMsgEl.textContent = "保存できませんでした。もう一度お試しください。";
-    }
+    const f = await withWeather({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), name: region.name, lat: region.lat, lon: region.lon });
+    favs.push(f);
+    if (!saveFavs()) { favs.pop(); favMsgEl.textContent = "保存できませんでした。もう一度お試しください。"; }
+    else { favMsgEl.textContent = ""; renderFavs(); }
     favAddBtn.disabled = false;
   });
-  favListEl.addEventListener("click", async function (e) {
+  favListEl.addEventListener("click", function (e) {
     const btn = e.target.closest(".fav-del");
     if (!btn) return;
-    btn.disabled = true;
-    const res = await sb.from("favorite_places").delete().eq("id", Number(btn.dataset.id));
-    if (res.error) { btn.disabled = false; favMsgEl.textContent = "削除できませんでした。もう一度お試しください。"; return; }
     const i = favs.findIndex(function (f) { return String(f.id) === btn.dataset.id; });
-    if (i >= 0) favs.splice(i, 1);
+    if (i < 0) return;
+    const removed = favs.splice(i, 1)[0];
+    if (!saveFavs()) { favs.splice(i, 0, removed); favMsgEl.textContent = "削除できませんでした。もう一度お試しください。"; return; }
     favMsgEl.textContent = "";
     renderFavs();
   });
@@ -2338,124 +2245,10 @@
     hiddenAt = 0;
   });
 
-  // ---- ログイン・新規登録（Supabase Auth のメール＋パスワード。パスワードは自分では保存しない）----
-  const authView = document.getElementById("authView");
-  const appView = document.getElementById("appView");
-  const authForm = document.getElementById("authForm");
-  const authEmail = document.getElementById("authEmail");
-  const authPass = document.getElementById("authPass");
-  const authMsg = document.getElementById("authMsg");
-  const loginBtn = document.getElementById("loginBtn");
-  const signupBtn = document.getElementById("signupBtn");
-  const userMail = document.getElementById("userMail");
-  const logoutBtn = document.getElementById("logoutBtn");
-  const authName = document.getElementById("authName");
-  const nameEditBtn = document.getElementById("nameEditBtn");
-  const nameForm = document.getElementById("nameForm");
-  const nameInput = document.getElementById("nameInput");
-  const nameSaveBtn = document.getElementById("nameSaveBtn");
-  const nameCancelBtn = document.getElementById("nameCancelBtn");
-  const nameMsg = document.getElementById("nameMsg");
-  const favTitle = document.getElementById("favTitle");
-  let appStarted = false;
-  let shownUserId = null;
-  let currentName = "";
-
-  // 表示名は Supabase の user_metadata.display_name に保存する（表示だけに使う。誰の行かは auth.uid() で決まる）
-  function cleanName(v) { return String(v || "").trim().slice(0, 20); }
-  function applyName(user) {
-    const meta = (user && user.user_metadata) || {};
-    currentName = cleanName(meta.display_name);
-    // textContent で入れるので、記号が入っても安全
-    favTitle.textContent = currentName ? "📌 " + currentName + "さんのお気に入り" : "📌 あなたのお気に入り";
-  }
-
-  function authError(err) {
-    const m = String((err && err.message) || "");
-    if (/invalid login credentials/i.test(m)) return "メールアドレスかパスワードが違います。";
-    if (/email not confirmed/i.test(m)) return "メールアドレスの確認が済んでいません。届いたメールのリンクを開いてください。";
-    if (/already registered|already been registered/i.test(m)) return "このメールアドレスは登録済みです。ログインしてください。";
-    if (/password/i.test(m)) return "パスワードは6文字以上にしてください。";
-    if (/valid email|invalid.*email/i.test(m)) return "メールアドレスの形式を確認してください。";
-    if (/rate limit/i.test(m)) return "短時間に回数が多すぎます。しばらくしてからお試しください。";
-    return "うまくいきませんでした。もう一度お試しください。";
-  }
-  function showSession(session) {
-    if (session && session.user) {
-      userMail.textContent = session.user.email || "";
-      applyName(session.user);
-      authView.hidden = true;
-      appView.hidden = false;
-      authPass.value = "";
-      authName.value = "";
-      if (shownUserId !== session.user.id) {
-        shownUserId = session.user.id;
-        if (!appStarted) { appStarted = true; update(); updateWeek(); updateHourly(); }
-        loadFavs();
-      }
-    } else {
-      shownUserId = null;
-      applyName(null);
-      nameForm.hidden = true;
-      favs.length = 0;
-      favFilterEl.value = "";
-      renderFavs();
-      appView.hidden = true;
-      authView.hidden = false;
-    }
-  }
-  if (!sb) {
-    authView.hidden = false;
-    authMsg.textContent = "認証サービス（Supabase）に接続できませんでした。";
-    authMsg.className = "zip-msg err";
-  } else {
-    sb.auth.onAuthStateChange(function (event, session) {
-      // コールバック内で await せず、画面の切り替えだけ行う
-      setTimeout(function () { showSession(session); }, 0);
-    });
-    sb.auth.getSession().then(function (r) { showSession(r.data && r.data.session); });
-    async function doAuth(kind) {
-      const email = authEmail.value.trim();
-      const password = authPass.value;
-      if (!email || !password) { authMsg.className = "zip-msg err"; authMsg.textContent = "メールアドレスとパスワードを入力してください。"; return; }
-      loginBtn.disabled = signupBtn.disabled = true;
-      authMsg.className = "zip-msg";
-      authMsg.textContent = kind === "signup" ? "登録中…" : "ログイン中…";
-      const res = kind === "signup"
-        ? await sb.auth.signUp({ email: email, password: password, options: { data: { display_name: cleanName(authName.value) } } })
-        : await sb.auth.signInWithPassword({ email: email, password: password });
-      loginBtn.disabled = signupBtn.disabled = false;
-      if (res.error) { authMsg.className = "zip-msg err"; authMsg.textContent = authError(res.error); return; }
-      if (kind === "signup" && !res.data.session) {
-        authMsg.textContent = "確認メールを送りました。メールのリンクを開いてから、ログインしてください。";
-      } else {
-        authMsg.textContent = "";
-      }
-    }
-    authForm.addEventListener("submit", function (e) { e.preventDefault(); doAuth("login"); });
-    signupBtn.addEventListener("click", function () { doAuth("signup"); });
-    logoutBtn.addEventListener("click", async function () {
-      await sb.auth.signOut();
-      authMsg.textContent = "";
-    });
-    // 登録済みのアカウントにも、あとから表示名を付ける・変える
-    nameEditBtn.addEventListener("click", function () {
-      nameForm.hidden = !nameForm.hidden;
-      if (!nameForm.hidden) { nameInput.value = currentName; nameMsg.textContent = ""; nameInput.focus(); }
-    });
-    nameCancelBtn.addEventListener("click", function () { nameForm.hidden = true; });
-    nameForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      nameSaveBtn.disabled = true;
-      nameMsg.className = "zip-msg";
-      nameMsg.textContent = "保存中…";
-      const res = await sb.auth.updateUser({ data: { display_name: cleanName(nameInput.value) } });
-      nameSaveBtn.disabled = false;
-      if (res.error) { nameMsg.className = "zip-msg err"; nameMsg.textContent = "保存できませんでした。もう一度お試しください。"; return; }
-      applyName(res.data.user);
-      nameForm.hidden = true;
-    });
-  }
+  update();
+  updateWeek();
+  updateHourly();
+  loadFavs();
 </script>
 </body>
 </html>
